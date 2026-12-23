@@ -21,10 +21,11 @@ const MOVES = {
  * Home and End move and preview live; Enter, Space or a click confirms and
  * closes; Escape closes. Focus returns to the button either way.
  *
- * The colour also moves to the next preset on its own every 30 seconds.
+ * The colour moves to the next preset every 30 seconds until the visitor picks
+ * one; after that it stays put.
  */
 function ColorPicker() {
-  const { color, setColor } = useTheme()
+  const { color, colorPicked, setColor } = useTheme()
   const [open, setOpen] = useState(false)
   // Spoken only for a colour the visitor picked, not every auto-cycle step.
   const [announcement, setAnnouncement] = useState('')
@@ -97,7 +98,7 @@ function ColorPicker() {
         aria-label={`Theme color: ${name}`}
         aria-expanded={open}
         aria-controls={panelId}
-        title="Theme color (changes every 30 seconds)"
+        title={colorPicked ? 'Theme color' : 'Theme color (changes every 30 seconds until you pick one)'}
         onClick={() => setOpen((previous) => !previous)}
         className="maze-tile chomp grid h-9 w-9 place-items-center"
       >

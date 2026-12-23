@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { submitContact } from '../lib/api'
+import { submitContact, wakeServer } from '../lib/api'
 import { clearDraft, readDraft, writeDraft } from '../lib/contactDraft'
 import {
   CONTACT_FIELDS,
@@ -12,6 +12,9 @@ import {
 import ArcadeButton from './ArcadeButton'
 import FormField from './FormField'
 import PowerDot from './PowerDot'
+
+// A send still running after this long usually means the server was asleep.
+const SLOW_SEND_MS = 4000
 
 /** Plain-language copy for every way a submission can fail. */
 function failureMessage(failure, { fallbackEmail, retryAfterSeconds }) {
@@ -46,6 +49,7 @@ function ContactForm({ fallbackEmail }) {
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle') // idle | submitting | success | error
   const [failure, setFailure] = useState(null)
+  const [slow, setSlow] = useState(false)
 
   const nameRef = useRef(null)
   const emailRef = useRef(null)
@@ -56,11 +60,22 @@ function ContactForm({ fallbackEmail }) {
   // rendered `status`, but only the first can take the lock.
   const inFlight = useRef(null)
   const refocusName = useRef(false)
+  const wokeServer = useRef(false)
 
   const submitting = status === 'submitting'
 
   // Cancel a request that is still running if the form goes away.
   useEffect(() => () => inFlight.current?.abort(), [])
+
+  // Explain a long wait rather than leaving only the spinner.
+  useEffect(() => {
+    if (!submitting) return undefined
+    const timer = setTimeout(() => setSlow(true), SLOW_SEND_MS)
+    return () => {
+      clearTimeout(timer)
+      setSlow(false)
+    }
+  }, [submitting])
 
   // Leaving mid-send would lose the result, so ask first — only while sending.
   useEffect(() => {
@@ -84,6 +99,12 @@ function ContactForm({ fallbackEmail }) {
       nameRef.current?.focus()
     }
   }, [status])
+
+  const handleFocus = () => {
+    if (wokeServer.current) return
+    wokeServer.current = true
+    wakeServer()
+  }
 
   const setField = (field, value) => {
     setValues((previous) => {
@@ -226,7 +247,7 @@ function ContactForm({ fallbackEmail }) {
   })
 
   return (
-    <form onSubmit={handleSubmit} noValidate aria-busy={submitting} className="relative space-y-5">
+    <form onSubmit={handleSubmit} onFocus={handleFocus} noValidate aria-busy={submitting} className="relative space-y-5">
       <p className="text-xs text-ink-dim">All three fields are required.</p>
 
       <FormField
@@ -299,8 +320,11 @@ function ContactForm({ fallbackEmail }) {
         </ArcadeButton>
       </div>
 
-      {/* Always in the DOM so assistive tech is already watching it when a
-          message arrives. */}
+      {/* Both are always in the DOM so assistive tech is already watching them
+          when a message arrives. */}
+      <p role="status" className="text-sm text-ink-dim empty:hidden">
+        {slow ? 'Still sending. The server may be waking up, which can take up to 30 seconds.' : null}
+      </p>
       <div role="alert" className="min-h-[1.25rem]">
         {status === 'error' && failure ? (
           <p className="text-sm font-medium text-danger motion-safe:animate-nudge">

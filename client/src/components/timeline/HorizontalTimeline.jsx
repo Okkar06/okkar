@@ -147,7 +147,7 @@ function Node({ slot, side, date, nodeRef }) {
       <PowerDot power className="relative" />
       {date ? (
         <span
-          className={`absolute left-1/2 ml-4 whitespace-nowrap font-pixel text-pixel-xs uppercase leading-none tracking-hud text-hud ${
+          className={`absolute left-1/2 ml-4 whitespace-nowrap font-pixel text-pixel-xs uppercase leading-none text-hud ${
             above ? 'top-1/2 mt-2' : 'bottom-1/2 mb-2'
           }`}
         >
@@ -226,7 +226,14 @@ function HorizontalTimeline({
     }
     measure()
     window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    // The cards also change height without a window resize, when the pixel font
+    // replaces the fallback; the line has to stay on its dots.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    if (trackRef.current) observer?.observe(trackRef.current)
+    return () => {
+      window.removeEventListener('resize', measure)
+      observer?.disconnect()
+    }
   }, [engine, items.length])
 
   // The slideshow: hold, glide to the next stage, repeat.

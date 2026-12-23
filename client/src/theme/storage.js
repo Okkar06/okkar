@@ -1,6 +1,6 @@
 import { normalizeHex } from './color.js'
 import { PALETTE_VERSION } from './palette.js'
-import { DEFAULT_THEME, THEME_MODES, findPreset } from './presets.js'
+import { DEFAULT_THEME, THEME_MODES, findPreset, systemMode } from './presets.js'
 
 /**
  * Persistence for the theme choice. The stored record also carries the derived
@@ -20,14 +20,25 @@ const LEGACY_AUTO_CYCLE_KEY = 'okkar-theme-auto'
 const isMode = (value) => THEME_MODES.includes(value)
 
 /**
- * Coerces anything into a valid { color, mode } theme. Only the picker's
- * presets are valid colours, so a custom colour saved by an older build
- * falls back to the default instead of lingering with no way to re-pick it.
+ * Coerces anything into a valid theme:
+ *
+ *   color, mode    what is painted
+ *   colorPicked    the visitor chose this colour, so the auto-cycle leaves it
+ *   followsSystem  no light/dark choice yet, so `mode` tracks the device
+ *
+ * Only the picker's
+ * presets are valid colours, so a custom colour saved by an older build falls
+ * back to the default instead of lingering with no way to re-pick it.
  */
 export function sanitizeTheme(candidate) {
-  const color = findPreset(normalizeHex(candidate?.color))?.color ?? DEFAULT_THEME.color
-  const mode = isMode(candidate?.mode) ? candidate.mode : DEFAULT_THEME.mode
-  return { color, mode }
+  const preset = findPreset(normalizeHex(candidate?.color))
+  const followsSystem = candidate?.followsSystem === true || !isMode(candidate?.mode)
+  return {
+    color: preset?.color ?? DEFAULT_THEME.color,
+    mode: followsSystem ? systemMode() : candidate.mode,
+    colorPicked: preset !== null && candidate?.colorPicked === true,
+    followsSystem,
+  }
 }
 
 export function parseStoredTheme(raw) {
@@ -47,11 +58,11 @@ export function readStoredTheme() {
     if (stored) return stored
 
     const legacyMode = localStorage.getItem(LEGACY_MODE_KEY)
-    if (isMode(legacyMode)) return { ...DEFAULT_THEME, mode: legacyMode }
+    if (isMode(legacyMode)) return sanitizeTheme({ mode: legacyMode })
   } catch {
     // Storage can be blocked (private mode, strict settings): use the default.
   }
-  return { ...DEFAULT_THEME }
+  return sanitizeTheme(null)
 }
 
 export function writeStoredTheme(theme, palette) {
@@ -62,6 +73,8 @@ export function writeStoredTheme(theme, palette) {
         v: PALETTE_VERSION,
         color: theme.color,
         mode: theme.mode,
+        colorPicked: theme.colorPicked,
+        followsSystem: theme.followsSystem,
         vars: palette.vars,
         themeColor: palette.themeColor,
       }),

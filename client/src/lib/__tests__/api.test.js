@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CONTACT_ENDPOINT, submitContact } from '../api'
+import { CONTACT_ENDPOINT, HEALTH_ENDPOINT, submitContact, wakeServer } from '../api'
 
 const payload = { name: 'Ada', email: 'ada@example.com', message: 'Hello there, friend.', website: '' }
 
@@ -13,6 +13,15 @@ const mockFetch = (implementation) => {
 }
 
 afterEach(() => vi.useRealTimers())
+
+it('wakeServer pings the health check and swallows a failure', async () => {
+  const fetchMock = mockFetch(async () => {
+    throw new TypeError('Failed to fetch')
+  })
+  expect(() => wakeServer()).not.toThrow()
+  await Promise.resolve()
+  expect(fetchMock.mock.calls[0][0]).toBe(HEALTH_ENDPOINT)
+})
 
 describe('submitContact', () => {
   it('POSTs JSON to the contact endpoint', async () => {

@@ -25,18 +25,19 @@ export function PowerUps({ items = [] }) {
 }
 
 /**
- * PlayerStats — a row of small arcade stat boxes (CONTENT.playerStats).
+ * PlayerStats — small arcade stat boxes (CONTENT.playerStats): a scoreboard of
+ * label/value rows, and three boxes side by side once there is room.
  */
 export function PlayerStats({ items = [] }) {
   if (items.length === 0) return null
   return (
     <div>
       <h3 className="hud-label">PLAYER STATS</h3>
-      <dl className="mt-4 grid grid-cols-3 gap-2.5">
+      <dl className="mt-4 grid gap-2.5 lg:grid-cols-3">
         {items.map((stat) => (
-          <div key={stat.label} className="min-w-0 rounded-tile border-2 border-wall/40 bg-floor/60 px-2 py-3 text-center">
-            <dt className="font-pixel text-pixel-xs uppercase leading-none tracking-hud text-ink-dim">{stat.label}</dt>
-            <dd className="mt-2.5 font-pixel text-pixel-sm uppercase leading-none text-neon drop-shadow-glow-neon">
+          <div key={stat.label} className="flex min-w-0 items-center justify-between gap-3 rounded-tile border-2 border-wall/40 bg-floor/60 px-3 py-3 lg:block lg:px-2 lg:text-center">
+            <dt className="font-pixel text-pixel-xs uppercase leading-none text-ink-dim">{stat.label}</dt>
+            <dd className="font-pixel lg:mt-2.5 text-pixel-sm uppercase leading-none text-neon drop-shadow-glow-neon">
               {stat.value}
             </dd>
           </div>

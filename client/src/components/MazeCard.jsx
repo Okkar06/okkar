@@ -17,7 +17,7 @@ function MazeCard({
   return (
     <Tag className={`maze-wall relative ${hover} ${className}`} {...rest}>
       {stage ? (
-        <span className="absolute -top-2.5 left-5 z-10 rounded-sm bg-void px-2 py-0.5 hud-label">
+        <span className="absolute -top-2.5 left-5 z-10 rounded-sm bg-void px-2 py-0.5 hud-label whitespace-nowrap text-pixel-xs leading-none tracking-normal">
           {stage}
         </span>
       ) : null}

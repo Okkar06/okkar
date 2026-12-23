@@ -4,10 +4,19 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
 
 export const CONTACT_ENDPOINT = `${API_BASE_URL}/api/contacts`
+export const HEALTH_ENDPOINT = `${API_BASE_URL}/api/health`
 
-// Long enough for a free-tier server to wake from sleep, short enough that
-// nobody is left watching a spinner forever.
-export const CONTACT_TIMEOUT_MS = 20_000
+// A sleeping free-tier server takes about 25 s to wake, so this leaves room for
+// a slow one without letting anybody watch a spinner forever.
+export const CONTACT_TIMEOUT_MS = 60_000
+
+/**
+ * Wakes a sleeping server while the visitor is still typing, so sending is
+ * quick. Best effort: if it fails, submitContact reports the real problem.
+ */
+export function wakeServer() {
+  fetch(HEALTH_ENDPOINT, { cache: 'no-store' }).catch(() => {})
+}
 
 const FIELD_NAMES = ['name', 'email', 'message']
 

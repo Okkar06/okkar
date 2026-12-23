@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { derivePalette } from '../palette'
 import { THEME_PRESETS } from '../presets'
 import { THEME_STORAGE_KEY } from '../storage'
@@ -30,6 +30,17 @@ describe('theme-init.js (pre-paint bootstrap)', () => {
 
     expect(root).toHaveAttribute('data-mode', 'dark')
     expect(root.getAttribute('style')).toBeNull()
+  })
+
+  it('follows the device when it prefers light, and skips a cache made for dark', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    const { seed, vars } = derivePalette(THEME_PRESETS[3].color, 'dark')
+    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ color: seed, mode: 'dark', followsSystem: true, vars }))
+
+    runInitScript()
+
+    expect(root).toHaveAttribute('data-mode', 'light')
+    expect(cssVar('--c-void')).toBe('')
   })
 
   it('replays the cached palette before first paint', () => {

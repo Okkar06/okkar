@@ -11,15 +11,22 @@
  */
 (function () {
   var root = document.documentElement
-  var mode = 'dark'
+  var light = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+  // Until the visitor uses the light/dark toggle, the device decides.
+  var system = light ? 'light' : 'dark'
+  var mode = system
 
   try {
     var saved = JSON.parse(localStorage.getItem('okkar-theme') || 'null')
 
     if (saved && typeof saved === 'object') {
-      if (saved.mode === 'light' || saved.mode === 'dark') mode = saved.mode
+      if (!saved.followsSystem && (saved.mode === 'light' || saved.mode === 'dark')) mode = saved.mode
 
-      if (saved.vars && typeof saved.vars === 'object') {
+      // The cache holds one mode. If the device has switched since, skip it:
+      // the stylesheet's defaults are right until the app loads.
+      var stale = saved.followsSystem && saved.mode !== system
+
+      if (!stale && saved.vars && typeof saved.vars === 'object') {
         Object.keys(saved.vars).forEach(function (name) {
           var value = saved.vars[name]
           if (/^--c-[a-z-]+$/.test(name) && /^\d{1,3} \d{1,3} \d{1,3}$/.test(value)) {
@@ -28,7 +35,7 @@
         })
       }
 
-      if (/^#[0-9a-f]{6}$/.test(saved.themeColor)) {
+      if (!stale && /^#[0-9a-f]{6}$/.test(saved.themeColor)) {
         var meta = document.querySelector('meta[name="theme-color"]')
         if (meta) meta.setAttribute('content', saved.themeColor)
       }

@@ -8,6 +8,7 @@ const {
   apiRateLimiter,
   contactRateLimiter,
   corsMiddleware,
+  permissionsPolicy,
   securityHeaders,
 } = require('./middleware/security')
 
@@ -23,6 +24,7 @@ app.set('trust proxy', env.trustProxy)
 app.disable('x-powered-by')
 
 app.use(securityHeaders())
+app.use(permissionsPolicy())
 app.use(corsMiddleware())
 
 // ── Health check ─────────────────────────────────────────────────────────────

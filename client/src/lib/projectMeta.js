@@ -14,11 +14,11 @@ export const TAG_TONES = [
 export const CHIP_CLASS = 'rounded-sm border px-1.5 py-1 font-pixel text-pixel-xs uppercase leading-none tracking-hud'
 
 // Preview-card chips (ProjectCard): the pixel font is monospaced, so a
-// chip's width is known from its text: 8px a character plus 10px of padding
+// chip's width is known from its text: 11px a character plus 10px of padding
 // and border, 4px apart. CARD_CHIP_ROOM is the narrowest timeline card's
 // inner width (288px on tablets, less its 3px walls and 16px padding each
 // side), so the chips stay on one row at every size.
-const CHAR_PX = 8
+const CHAR_PX = 11
 const CHIP_PAD_PX = 10
 const CHIP_GAP_PX = 4
 const CARD_CHIP_ROOM = 250

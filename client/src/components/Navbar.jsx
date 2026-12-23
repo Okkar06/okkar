@@ -10,7 +10,7 @@ import { useActiveSection } from '../hooks/useActiveSection'
 
 const MOBILE_NAV_ID = 'arcade-mobile-nav'
 // Tailwind's `md` breakpoint: above it the links sit in the bar itself.
-const DESKTOP_QUERY = '(min-width: 768px)'
+const DESKTOP_QUERY = '(min-width: 1024px)'
 
 function Navbar({ links, sectionIds }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -120,13 +120,13 @@ function Navbar({ links, sectionIds }) {
             <span className="hidden sm:inline">OKKAR</span>
           </a>
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             {links.map((link) => renderLink(link))}
             <ColorPicker />
             <ModeToggle />
           </div>
 
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <ColorPicker />
             <ModeToggle />
             <button
@@ -157,7 +157,7 @@ function Navbar({ links, sectionIds }) {
             exit="exit"
             variants={menuVariants}
             transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: 'easeOut' }}
-            className="max-h-[calc(100vh-6rem)] overflow-y-auto border-t-2 border-wall/40 bg-void px-4 pb-5 pt-4 md:hidden"
+            className="max-h-[calc(100vh-6rem)] overflow-y-auto border-t-2 border-wall/40 bg-void px-4 pb-5 pt-4 lg:hidden"
           >
             <div className="mx-auto flex max-w-6xl flex-col gap-2.5">
               {links.map((link) => renderLink(link, { onNavigate: () => setIsOpen(false) }))}

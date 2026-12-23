@@ -50,7 +50,7 @@ function ProjectCard({
           <PowerDot power />
           <PowerDot size="sm" />
         </div>
-        <h3 className="font-pixel text-pixel-sm uppercase leading-relaxed text-ink">{title}</h3>
+        <h3 className="font-pixel text-pixel-sm uppercase leading-normal text-ink">{title}</h3>
         <p className="text-sm leading-relaxed text-ink-dim">{description}</p>
         {demoUrl ? (
           <ArcadeButton href={demoUrl} size="xs" tabIndex={tabIndex}>
@@ -78,7 +78,7 @@ function ProjectCard({
       onClick={handleCardClick}
       className={`flex h-full min-w-0 flex-col px-4 pb-4 pt-7 ${onDetails ? 'cursor-pointer' : ''}`}
     >
-      <h3 className="font-pixel text-pixel-sm uppercase leading-relaxed text-ink line-clamp-2">{title}</h3>
+      <h3 className="font-pixel text-pixel-sm uppercase leading-normal text-ink line-clamp-2">{title}</h3>
 
       <p className="mt-2 text-sm leading-relaxed text-ink-dim line-clamp-3 [@media(max-height:820px)]:line-clamp-2">{description}</p>
 

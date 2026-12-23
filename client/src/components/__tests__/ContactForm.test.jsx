@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { submitContact } from '../../lib/api'
+import { submitContact, wakeServer } from '../../lib/api'
 import ContactForm from '../ContactForm'
 
-vi.mock('../../lib/api', () => ({ submitContact: vi.fn() }))
+vi.mock('../../lib/api', () => ({ submitContact: vi.fn(), wakeServer: vi.fn() }))
 
 const EMAIL = 'me@example.com'
 
@@ -33,6 +33,35 @@ function deferred() {
 beforeEach(() => {
   submitContact.mockReset()
   submitContact.mockResolvedValue({ outcome: 'sent' })
+})
+
+describe('a sleeping server', () => {
+  it('is woken once, when the visitor starts on the form', async () => {
+    wakeServer.mockClear()
+    const user = userEvent.setup()
+    render(<ContactForm />)
+    expect(wakeServer).not.toHaveBeenCalled()
+
+    await fillValid(user)
+    expect(wakeServer).toHaveBeenCalledTimes(1)
+  })
+
+  it('explains a slow send', async () => {
+    const user = userEvent.setup()
+    const resolve = deferred()
+    render(<ContactForm />)
+    await fillValid(user)
+
+    vi.useFakeTimers()
+    fireEvent.click(submitButton())
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    act(() => vi.advanceTimersByTime(4000))
+    expect(screen.getByRole('status')).toHaveTextContent(/waking up/)
+    vi.useRealTimers()
+
+    await resolve({ outcome: 'server' })
+    expect(screen.queryByText(/waking up/)).not.toBeInTheDocument()
+  })
 })
 
 describe('validation', () => {

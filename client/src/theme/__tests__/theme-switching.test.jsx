@@ -12,7 +12,6 @@ const root = document.documentElement
 const cssVar = (name) => root.style.getPropertyValue(name)
 const stored = () => JSON.parse(localStorage.getItem(THEME_STORAGE_KEY))
 const preset = (id) => THEME_PRESETS.find((entry) => entry.id === id)
-const nextAfter = (id) => THEME_PRESETS[(THEME_PRESETS.indexOf(preset(id)) + 1) % THEME_PRESETS.length].color
 
 const trigger = () => screen.getByRole('button', { name: /^Theme color:/ })
 const palette = () => screen.queryByRole('radiogroup', { name: 'Theme color' })
@@ -235,24 +234,51 @@ describe('auto-cycling colour', () => {
     vi.useRealTimers()
   })
 
-  it('a pick restarts the 30 seconds, and the cycle is not announced', () => {
+  it('stops for good once a colour is picked, even after a reload', () => {
     vi.useFakeTimers()
-    renderTheme()
+    const first = renderTheme()
 
     wait(AUTO_CYCLE_MS - 1000)
     fireEvent.click(trigger())
     fireEvent.click(screen.getByRole('radio', { name: 'Cherry Bomb' }))
     expect(screen.getByRole('status')).toHaveTextContent('Cherry Bomb theme')
 
-    wait(AUTO_CYCLE_MS - 1)
+    wait(AUTO_CYCLE_MS * 3)
     expectPainted(preset('red').color, 'dark')
-    wait(1)
-    expectPainted(nextAfter('red'), 'dark')
-    expect(screen.getByRole('status')).toHaveTextContent('Cherry Bomb theme')
+
+    first.unmount()
+    renderTheme()
+    wait(AUTO_CYCLE_MS * 3)
+    expectPainted(preset('red').color, 'dark')
     vi.useRealTimers()
   })
 
-  it('is always on: there is no switch, and an "off" saved by an older build is ignored and cleared', () => {
+  it('picking the colour already showing keeps it', () => {
+    vi.useFakeTimers()
+    renderTheme()
+
+    fireEvent.click(trigger())
+    fireEvent.click(screen.getByRole('radio', { name: 'Maze Blue' }))
+    wait(AUTO_CYCLE_MS * 3)
+
+    expectPainted(DEFAULT_THEME.color, 'dark')
+    vi.useRealTimers()
+  })
+
+  it('a reload mid-cycle keeps cycling, unannounced', () => {
+    vi.useFakeTimers()
+    const first = renderTheme()
+    wait(AUTO_CYCLE_MS)
+    first.unmount()
+    renderTheme()
+
+    wait(AUTO_CYCLE_MS)
+    expectPainted(THEME_PRESETS[2].color, 'dark')
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+    vi.useRealTimers()
+  })
+
+  it('is on by default: there is no switch, and an "off" saved by an older build is ignored and cleared', () => {
     vi.useFakeTimers()
     localStorage.setItem('okkar-theme-auto', '0')
     renderTheme()
@@ -280,6 +306,50 @@ describe('auto-cycling colour', () => {
     wait(AUTO_CYCLE_MS)
     expectPainted(THEME_PRESETS[1].color, 'dark')
     vi.useRealTimers()
+  })
+})
+
+describe('system light/dark preference', () => {
+  /** A matchMedia whose light preference can be flipped mid-test. */
+  function mockSystem(light) {
+    const listeners = new Set()
+    const list = {
+      matches: light,
+      addEventListener: (_type, listener) => listeners.add(listener),
+      removeEventListener: (_type, listener) => listeners.delete(listener),
+    }
+    vi.stubGlobal('matchMedia', (query) =>
+      query.includes('light') ? list : { matches: false, addEventListener() {}, removeEventListener() {} },
+    )
+    return (next) =>
+      act(() => {
+        list.matches = next
+        listeners.forEach((listener) => listener())
+      })
+  }
+
+  it('is used on a first visit and followed as it changes', () => {
+    const setSystemLight = mockSystem(true)
+    renderTheme()
+    expectPainted(DEFAULT_THEME.color, 'light')
+
+    setSystemLight(false)
+    expectPainted(DEFAULT_THEME.color, 'dark')
+  })
+
+  it('gives way to the toggle, also after a reload', async () => {
+    const setSystemLight = mockSystem(true)
+    const user = userEvent.setup()
+    const first = renderTheme()
+
+    await user.click(screen.getByRole('button', { name: /night arcade/i }))
+    setSystemLight(false)
+    setSystemLight(true)
+    expectPainted(DEFAULT_THEME.color, 'dark')
+
+    first.unmount()
+    renderTheme()
+    expectPainted(DEFAULT_THEME.color, 'dark')
   })
 })
 

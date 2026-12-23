@@ -44,7 +44,7 @@
 .loader-sub {
   margin: -0.5rem 0 0;
   font-family: 'Press Start 2P', 'Courier New', monospace;
-  font-size: 0.5rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgb(var(--c-hud));
@@ -80,18 +80,18 @@
   animation: loader-eat 0.18s linear forwards;
 }
 
-/* Each pellet blanks out as the mascot reaches it. The 2.4s total matches
-   MIN_LOADER_MS in main.jsx, so the run always completes. */
-.loader-pellets span:nth-child(1) { animation-delay: 0.24s; }
-.loader-pellets span:nth-child(2) { animation-delay: 0.48s; }
-.loader-pellets span:nth-child(3) { animation-delay: 0.72s; }
-.loader-pellets span:nth-child(4) { animation-delay: 0.96s; }
-.loader-pellets span:nth-child(5) { animation-delay: 1.2s; }
-.loader-pellets span:nth-child(6) { animation-delay: 1.44s; }
-.loader-pellets span:nth-child(7) { animation-delay: 1.68s; }
-.loader-pellets span:nth-child(8) { animation-delay: 1.92s; }
-.loader-pellets span:nth-child(9) { animation-delay: 2.16s; }
-.loader-pellets span:nth-child(10) { animation-delay: 2.4s; }
+/* Each pellet blanks out as the mascot reaches it. The 0.8s total matches
+   FULL_RUN_MS in main.jsx, so the run always completes. */
+.loader-pellets span:nth-child(1) { animation-delay: 0.08s; }
+.loader-pellets span:nth-child(2) { animation-delay: 0.16s; }
+.loader-pellets span:nth-child(3) { animation-delay: 0.24s; }
+.loader-pellets span:nth-child(4) { animation-delay: 0.32s; }
+.loader-pellets span:nth-child(5) { animation-delay: 0.4s; }
+.loader-pellets span:nth-child(6) { animation-delay: 0.48s; }
+.loader-pellets span:nth-child(7) { animation-delay: 0.56s; }
+.loader-pellets span:nth-child(8) { animation-delay: 0.64s; }
+.loader-pellets span:nth-child(9) { animation-delay: 0.72s; }
+.loader-pellets span:nth-child(10) { animation-delay: 0.8s; }
 
 .loader-runner {
   position: absolute;
@@ -100,7 +100,7 @@
   width: 24px;
   height: 24px;
   margin-top: -12px;
-  animation: loader-run 2.4s linear infinite;
+  animation: loader-run 0.8s linear forwards;
 }
 
 .loader-runner svg {
@@ -129,7 +129,7 @@
   margin: 0;
   max-width: 22rem;
   font-family: 'Inter Variable', system-ui, -apple-system, sans-serif;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   line-height: 1.6;
   text-align: center;
   color: rgb(var(--c-ink-dim));

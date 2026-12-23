@@ -23,6 +23,7 @@ test('Cloudflare Pages gets the same CSP and headers as the Express server', asy
     'X-Content-Type-Options',
     'X-Frame-Options',
     'Referrer-Policy',
+    'Permissions-Policy',
     'Cross-Origin-Opener-Policy',
     'Cross-Origin-Resource-Policy',
   ]) {

@@ -56,6 +56,16 @@ function securityHeaders() {
   })
 }
 
+/** Helmet has no Permissions-Policy. The site uses none of these features. */
+const PERMISSIONS_POLICY = 'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+
+function permissionsPolicy() {
+  return (_req, res, next) => {
+    res.set('Permissions-Policy', PERMISSIONS_POLICY)
+    next()
+  }
+}
+
 /**
  * CORS restricted to an explicit allowlist. A disallowed browser origin simply
  * gets no Access-Control-Allow-Origin header, so the browser blocks the read.
@@ -108,6 +118,7 @@ function contactRateLimiter() {
 
 module.exports = {
   securityHeaders,
+  permissionsPolicy,
   corsMiddleware,
   apiRateLimiter,
   contactRateLimiter,

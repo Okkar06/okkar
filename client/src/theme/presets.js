@@ -15,6 +15,12 @@ export const THEME_PRESETS = [
 
 export const DEFAULT_THEME = Object.freeze({ color: THEME_PRESETS[0].color, mode: 'dark' })
 
+/** Matches when the visitor's device asks for light. Anything else is dark. */
+export const LIGHT_QUERY = '(prefers-color-scheme: light)'
+
+export const systemMode = () =>
+  typeof window !== 'undefined' && window.matchMedia?.(LIGHT_QUERY).matches ? 'light' : 'dark'
+
 export const THEME_MODES = ['dark', 'light']
 
 /** The preset a colour belongs to, or null for a custom pick. */
@@ -22,7 +28,7 @@ export function findPreset(color) {
   return THEME_PRESETS.find((preset) => preset.color === color) ?? null
 }
 
-/** How long each colour stays before auto-cycle moves to the next preset. */
+/** How long each colour stays before auto-cycle moves on (until the visitor picks one). */
 export const AUTO_CYCLE_MS = 30_000
 
 /** The preset after `color`, wrapping round (the first one if it is not a preset). */

@@ -45,6 +45,8 @@ Guarantees, each enforced by a test:
 - Text and controls meet WCAG AA on every surface, for every preset and a
   sweep of custom colours, in both dark and light mode.
 - `tokens.css` (the fallback painted before JavaScript runs) matches the engine.
+- Light/dark follows the visitor's device until they use the toggle.
+- The colour cycles every 30 seconds until the visitor picks one.
 - The choice persists, syncs across tabs, and is replayed before first paint
   by `public/theme-init.js`, so there is no flash of the wrong theme.
 

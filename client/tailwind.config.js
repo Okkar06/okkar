@@ -38,12 +38,12 @@ export default {
         sans: ["'Inter Variable'", 'system-ui', '-apple-system', 'sans-serif'],
       },
       // The pixel font's type scale. It is a wide, low-resolution face, so it
-      // never goes below 8px, and anything a visitor has to read or press is
-      // at least `pixel-sm`. Use these instead of arbitrary text-[…] sizes.
+      // never goes below 11px, and anything a visitor has to press is at least
+      // `pixel-sm`. Use these instead of arbitrary text-[…] sizes.
       fontSize: {
-        'pixel-xs': ['0.5rem', { lineHeight: '1.6' }], // 8px — HUD decoration, tags
-        'pixel-sm': ['0.625rem', { lineHeight: '1.7' }], // 10px — nav, buttons, labels
-        'pixel-md': ['0.75rem', { lineHeight: '1.8' }], // 12px — card titles
+        'pixel-xs': ['0.6875rem', { lineHeight: '1.6' }], // 11px — HUD decoration, tags
+        'pixel-sm': ['0.75rem', { lineHeight: '1.7' }], // 12px — nav, buttons, labels
+        'pixel-md': ['0.875rem', { lineHeight: '1.8' }], // 14px — card titles
         // The hero name: fluid, so it fills a phone without overflowing it.
         'pixel-hero': ['clamp(1.6rem, 8.5vw, 5rem)', { lineHeight: '1.35' }],
       },

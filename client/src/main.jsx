@@ -6,14 +6,16 @@ import ThemeProvider from './theme/ThemeProvider.jsx'
 // The stylesheet (src/index.css) is linked from index.html, not imported here,
 // so that it is render-blocking and the loader is styled on first paint.
 
-// The loader's mascot run (2.4 s, see styles/loader.css) is a welcome, not a
+// The loader's mascot run (0.8 s, see styles/loader.css) is a welcome, not a
 // toll: it plays in full once per browser session. After that — a reload, a
 // second visit in the same tab — the loader only stays as long as the app
 // actually takes to boot, and it never waits for visitors who prefer reduced
-// motion.
-const FULL_RUN_MS = 2400
+// motion. The run starts when the loader first paints, so on a slow connection
+// it is over before this file even arrives and adds no wait at all.
+const FULL_RUN_MS = 800
 const SEEN_KEY = 'okkar-loader-seen'
-const loaderStart = performance.now()
+const loaderStart =
+  performance.getEntriesByName?.('first-contentful-paint')[0]?.startTime ?? performance.now()
 
 function minimumLoaderTime() {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 0
