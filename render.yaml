@@ -19,7 +19,8 @@ services:
       - key: DATABASE_URL
         sync: false
 
-      # Browser origins allowed to call the API. Never "*".
+      # Browser origins allowed to call the API. Never "*". Add the Cloudflare
+      # Pages address here, comma-separated, or the contact form is refused.
       - key: ALLOWED_ORIGINS
         value: https://okkar.onrender.com
 

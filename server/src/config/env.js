@@ -32,6 +32,13 @@ const NUMERIC_VARIABLES = [
 
 const isSet = (value) => typeof value === 'string' && value.trim().length > 0
 
+/**
+ * Render sets RENDER=true on every service. Without this, a dashboard that is
+ * missing NODE_ENV would run as development: no trusted proxy, so all visitors
+ * would share one rate limit.
+ */
+const resolveNodeEnv = (source) => source.NODE_ENV || (source.RENDER === 'true' ? 'production' : 'development')
+
 function toNumber(value, fallback) {
   if (!isSet(value)) return fallback
   const parsed = Number(value)
@@ -67,7 +74,7 @@ function isOrigin(value) {
 function validateEnv(source = process.env) {
   const errors = []
   const warnings = []
-  const nodeEnv = source.NODE_ENV || 'development'
+  const nodeEnv = resolveNodeEnv(source)
 
   // The database is the one thing with no usable default. Tests stub the
   // service layer, so they are the only context allowed to run without it.
@@ -142,7 +149,7 @@ function formatEnvErrors(errors) {
   ].join('\n')
 }
 
-const nodeEnv = process.env.NODE_ENV || 'development'
+const nodeEnv = resolveNodeEnv(process.env)
 const isProduction = nodeEnv === 'production'
 const isTest = nodeEnv === 'test'
 

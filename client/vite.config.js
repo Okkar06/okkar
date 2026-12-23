@@ -1,5 +1,6 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { DEFAULT_API_URL, cloudflarePages } from './scripts/cloudflarePages.mjs'
 import { derivePalette } from './src/theme/palette.js'
 import { DEFAULT_THEME } from './src/theme/presets.js'
 
@@ -12,9 +13,16 @@ const themeColorMeta = () => ({
     html.replace('%THEME_COLOR%', derivePalette(DEFAULT_THEME.color, DEFAULT_THEME.mode).themeColor),
 })
 
+// CF_PAGES is set by Cloudflare's own builds.
+if (process.env.CF_PAGES && !process.env.VITE_API_BASE_URL) process.env.VITE_API_BASE_URL = DEFAULT_API_URL
+
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), themeColorMeta()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    themeColorMeta(),
+    cloudflarePages(loadEnv(mode, import.meta.dirname, 'VITE_').VITE_API_BASE_URL),
+  ],
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.js'],
@@ -24,4 +32,4 @@ export default defineConfig({
     // A few workers start reliably even on a slow or synced disk.
     maxWorkers: 3,
   },
-})
+}))

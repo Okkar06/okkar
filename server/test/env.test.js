@@ -71,6 +71,11 @@ test('production without ALLOWED_ORIGINS is a warning, not a failure', () => {
   assert.equal(warnings.length, 1)
 })
 
+test('Render without NODE_ENV counts as production', () => {
+  const { warnings } = validateEnv({ ...valid(), NODE_ENV: undefined, ALLOWED_ORIGINS: '', RENDER: 'true' })
+  assert.equal(warnings.length, 1)
+})
+
 test('the test environment may run without a database', () => {
   assert.deepEqual(validateEnv({ NODE_ENV: 'test' }).errors, [])
 })
