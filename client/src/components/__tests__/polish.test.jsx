@@ -118,6 +118,15 @@ describe('contact: EXTRA LIFE card', () => {
     expect(roles.map((role) => role.textContent)).toEqual(CONTENT.contact.roles)
   })
 
+  it('offers the resume by email while there is no PDF, never a dead link', () => {
+    withMotion(<ContactSection {...CONTENT.contact} resumeReady={false} available />)
+    expect(screen.getByRole('link', { name: /request resume/i })).toHaveAttribute(
+      'href',
+      `mailto:${CONTENT.contact.email}?subject=Resume%20request`,
+    )
+    expect(document.querySelector('a[href="/resume.pdf"]')).toBeNull()
+  })
+
   it('leaves the button out when there is no resume', () => {
     withMotion(<ContactSection {...CONTENT.contact} resumeUrl={undefined} available />)
     expect(screen.queryByRole('link', { name: /download resume/i })).not.toBeInTheDocument()

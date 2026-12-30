@@ -112,25 +112,25 @@ function HeroSection({ firstName, lastName, tagline, available, onStart }) {
           </p>
         ) : null}
 
-        {/* PRESS START plays the attract-mode tour of the whole site. Without a
-            handler it falls back to a plain jump to the projects. */}
+        {/* The two things a visitor comes for, in plain words, then the
+            attract-mode tour of the whole site as an extra. */}
         <div className="mt-9 flex flex-wrap items-center gap-4">
-          <ArcadeButton
-            {...(onStart
-              ? { onClick: onStart, 'aria-label': 'Press start: play an automatic tour of the site' }
-              : { href: '#projects' })}
-            variant="primary"
-            size="lg"
-          >
+          <ArcadeButton href="#projects" variant="primary" size="lg">
+            VIEW MY WORK
+          </ArcadeButton>
+          <ArcadeButton href="#contact" size="lg">
+            CONTACT ME
+          </ArcadeButton>
+        </div>
+        {onStart ? (
+          <ArcadeButton onClick={onStart} size="sm" className="mt-4">
             <span aria-hidden="true" className="motion-safe:animate-blink">
               ▶
             </span>
             PRESS START
+            <span className="normal-case tracking-normal text-ink-dim">site tour</span>
           </ArcadeButton>
-          <ArcadeButton href="#contact" size="lg">
-            CONTINUE?
-          </ArcadeButton>
-        </div>
+        ) : null}
 
         <ChaseLane />
       </div>

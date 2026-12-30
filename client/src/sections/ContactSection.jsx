@@ -26,7 +26,7 @@ function StatusRow({ label, children, tone = 'text-ink' }) {
   )
 }
 
-function ContactSection({ email, githubUrl, linkedinUrl, available = true, resumeUrl, roles = [] }) {
+function ContactSection({ email, githubUrl, linkedinUrl, available = true, resumeUrl, resumeReady = true, roles = [] }) {
   return (
     <section id="contact" aria-labelledby="contact-heading" className="relative scroll-mt-32 px-4 py-20 sm:px-6">
       <SideArcade scene="contact" />
@@ -112,7 +112,18 @@ function ContactSection({ email, githubUrl, linkedinUrl, available = true, resum
               <p className="hud-label">EXTRA LIFE</p>
               <p className="mt-4 text-sm text-ink-dim">Want the full stats?</p>
 
-              {resumeUrl ? (
+              {/* No PDF in public/ yet: offer it by email, not as a dead link. */}
+              {resumeUrl && !resumeReady && email ? (
+                <ArcadeButton
+                  href={`mailto:${email}?subject=${encodeURIComponent('Resume request')}`}
+                  variant="primary"
+                  size="md"
+                  className="mt-5 self-start"
+                >
+                  Request Resume
+                </ArcadeButton>
+              ) : null}
+              {resumeUrl && resumeReady ? (
                 <ArcadeButton href={resumeUrl} download variant="primary" size="md" className="mt-5 self-start">
                   Download Resume
                 </ArcadeButton>

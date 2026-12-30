@@ -34,8 +34,9 @@ From the repo root:
 | `npm run lint` | ESLint on the client. |
 | `npm run build` | Production build of the client into `client/dist`. |
 
-The tests need no database. A few server tests check the built client and
-are skipped until `client/dist` exists, which is why `verify` builds first.
+GitHub Actions runs the same checks on every push. The tests need no database.
+A few server tests check the built client and are skipped until `client/dist`
+exists, which is why `verify` builds first.
 
 ## Editing the site
 
@@ -72,6 +73,10 @@ see `client/scripts/cloudflarePages.mjs`. If you build locally and upload
 `dist/` yourself, set `VITE_API_BASE_URL` for that build: the default only
 applies to builds that run on Cloudflare.
 
+The build also writes the link preview tags, `robots.txt` and `sitemap.xml` for
+the project's `pages.dev` address. With a custom domain, set `VITE_SITE_URL` to
+it (on Render too, so both copies name the same address).
+
 ### API: Render
 
 `render.yaml` describes a single Node web service named `okkar`: it builds the
@@ -79,6 +84,8 @@ client, runs migrations, and starts Express, which serves the API and the
 static client. Render uses `/api/health` as the health check. In the dashboard:
 
 - Set `DATABASE_URL`.
+- To be emailed about new messages, create a key at https://resend.com and set
+  `RESEND_API_KEY` and `CONTACT_EMAIL`. Without them, messages are only stored.
 - Set `ALLOWED_ORIGINS` to every address the site is served from, for example
   `https://okkar.onrender.com,https://your-project.pages.dev`. The contact form
   is blocked by the browser on any address not listed.

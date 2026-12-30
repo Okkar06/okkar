@@ -43,7 +43,7 @@ test('a missing file is a plain 404, never the HTML shell', { skip }, async (t) 
   const { url, close } = startServer()
   t.after(close)
 
-  for (const route of ['/assets/index-stale123.js', '/favicon.ico', '/missing.png', '/robots.txt']) {
+  for (const route of ['/assets/index-stale123.js', '/favicon.ico', '/missing.png', '/missing.txt']) {
     const response = await fetch(`${url}${route}`)
     const body = await response.text()
 

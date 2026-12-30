@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, startTransition } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import ThemeProvider from './theme/ThemeProvider.jsx'
@@ -28,14 +28,6 @@ function minimumLoaderTime() {
   return FULL_RUN_MS
 }
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <ThemeProvider>
-      <App />
-    </ThemeProvider>
-  </StrictMode>,
-)
-
 function dismissLoader() {
   const loader = document.getElementById('app-loader')
 
@@ -61,8 +53,25 @@ function dismissLoader() {
   setTimeout(finish, 700)
 }
 
-// Dismiss once React has painted, but never before the run completes.
-requestAnimationFrame(() => {
-  const remaining = Math.max(0, minimumLoaderTime() - (performance.now() - loaderStart))
-  setTimeout(dismissLoader, remaining)
+// Dismiss once the app is on the page, but never before the run completes.
+let ready = false
+function handleReady() {
+  if (ready) return // StrictMode runs effects twice in development
+  ready = true
+  requestAnimationFrame(() => {
+    const remaining = Math.max(0, minimumLoaderTime() - (performance.now() - loaderStart))
+    setTimeout(dismissLoader, remaining)
+  })
+}
+
+// A transition lets React build the page in short slices instead of one long
+// task, so a slow phone stays responsive while the loader plays.
+startTransition(() => {
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <ThemeProvider>
+        <App onReady={handleReady} />
+      </ThemeProvider>
+    </StrictMode>,
+  )
 })

@@ -8,9 +8,17 @@ import PixelSprite from './PixelSprite'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+// The case study, in reading order. Filled in per project in data/content.js.
+const CASE_STUDY = [
+  { field: 'role', label: 'My role' },
+  { field: 'problem', label: 'Problem' },
+  { field: 'solution', label: 'Solution' },
+  { field: 'outcome', label: 'Outcome' },
+]
+
 /**
  * ProjectDetails — the arcade-style popup behind a card's DETAILS button: the
- * full description, every tech chip, and the demo and source links.
+ * full description, the case study if there is one, every tech chip, and the demo and source links.
  *
  * A modal dialog: Tab stays inside it, Esc, the close button or a click
  * outside closes it, the page behind doesn't scroll, and focus goes back to
@@ -70,7 +78,8 @@ function ProjectDetails({ project, onClose, returnFocus }) {
 
   if (!project) return null
 
-  const { title, description, tags = [], primaryUrl, secondaryUrl } = project
+  const { title, description, tags = [], primaryUrl, secondaryUrl, image } = project
+  const story = CASE_STUDY.filter(({ field }) => project[field])
   const demoUrl = isSafeHref(primaryUrl) ? primaryUrl : null
   const sourceUrl = isSafeHref(secondaryUrl) ? secondaryUrl : null
 
@@ -110,7 +119,26 @@ function ProjectDetails({ project, onClose, returnFocus }) {
           {title}
         </h2>
 
+        {image?.src ? (
+          <img
+            src={image.src}
+            alt={image.alt ?? ''}
+            className="mt-4 aspect-video w-full rounded-tile border-2 border-wall/40 object-cover"
+          />
+        ) : null}
+
         <p className="mt-4 text-sm leading-relaxed text-ink-dim sm:text-base sm:leading-relaxed">{description}</p>
+
+        {story.length > 0 ? (
+          <dl className="mt-5 space-y-4">
+            {story.map(({ field, label }) => (
+              <div key={field}>
+                <dt className="font-pixel text-pixel-xs uppercase text-hud">{label}</dt>
+                <dd className="mt-1.5 text-sm leading-relaxed text-ink">{project[field]}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
 
         {tags.length > 0 ? (
           <ul className="mt-5 flex flex-wrap gap-2" aria-label="Built with">

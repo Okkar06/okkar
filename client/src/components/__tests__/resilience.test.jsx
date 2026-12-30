@@ -199,7 +199,7 @@ describe('attract mode', () => {
     const user = userEvent.setup()
     renderApp('/')
 
-    await user.click(screen.getByRole('button', { name: /Press start/ }))
+    await user.click(screen.getByRole('button', { name: /PRESS START/ }))
 
     expect(screen.getByText('DEMO')).toBeInTheDocument()
     expect(screen.getByText(/Demo playing: Title screen, stage 1 of 5/)).toBeInTheDocument()
@@ -213,7 +213,7 @@ describe('attract mode', () => {
     const user = userEvent.setup()
     renderApp('/')
 
-    await user.click(screen.getByRole('button', { name: /Press start/ }))
+    await user.click(screen.getByRole('button', { name: /PRESS START/ }))
     await user.click(screen.getByRole('button', { name: 'STOP' }))
 
     expect(screen.queryByText('DEMO')).not.toBeInTheDocument()

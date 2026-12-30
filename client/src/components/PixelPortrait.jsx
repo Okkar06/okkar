@@ -18,6 +18,7 @@ const TINT_AMOUNT = 0.35
 const LABEL_FONT = '7px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 const GRID_FADE_MS = 400 // the grid and numbers fade in as the build starts
 const REDUCED_FADE_MS = 350 // reduced motion: the finished portrait just fades in
+const NEAR_MARGIN = '75% 0px' // start loading this far before it scrolls into view
 const BUILD_VISIBLE = 0.3 // share of the portrait on screen before the build plays
 
 // The intro build plays once per page load, however often this remounts.
@@ -157,10 +158,22 @@ function PixelPortrait({
   // Whether the build still has to play before the portrait is shown.
   const buildPendingRef = useRef(!introPlayed)
   const replaySeenRef = useRef(replayKey)
+  const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined')
   const [status, setStatus] = useState('loading') // loading | ready | no-canvas | no-image
   const [mosaic, setMosaic] = useState(null)
   const [overlay, setOverlay] = useState(false)
   const [activeMode, setActiveMode] = useState(mode === 'scatter' ? 'scatter' : 'repel')
+
+  // 0. Fetching the photo and cutting it into tiles is heavy, and it is below
+  //    the fold: wait until it is about to be seen.
+  useEffect(() => {
+    if (near || !boxRef.current) return undefined
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), {
+      rootMargin: NEAR_MARGIN,
+    })
+    observer.observe(boxRef.current)
+    return () => observer.disconnect()
+  }, [near])
 
   // 1. The photo loaded: check a canvas can be drawn on before using one.
   const handleLoad = () => {
@@ -604,16 +617,18 @@ function PixelPortrait({
     // it doesn't sit on top of the tiles it is pushing.
     <div ref={boxRef} data-cursor="hide" className="absolute inset-0 overflow-hidden">
       {/* The source pixels. Never shown; only sampled. */}
-      <img
-        ref={imageRef}
-        src={src}
-        alt=""
-        aria-hidden="true"
-        decoding="async"
-        onLoad={handleLoad}
-        onError={() => setStatus('no-image')}
-        className="hidden"
-      />
+      {near ? (
+        <img
+          ref={imageRef}
+          src={src}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          onLoad={handleLoad}
+          onError={() => setStatus('no-image')}
+          className="hidden"
+        />
+      ) : null}
 
       <canvas ref={canvasRef} role="img" aria-label={alt} className="absolute inset-0 h-full w-full" />
 

@@ -1,5 +1,6 @@
 import { m, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { useState } from 'react'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import DotTrail from './DotTrail'
 import Mascot from './Mascot'
 
@@ -10,9 +11,17 @@ const DOTS = 15
  * ScrollRail — reading-progress indicator along the right page edge: a pellet
  * trail the mascot icon eats as the page scrolls. Visual only; it is
  * aria-hidden, takes no pointer events and controls nothing.
+ *
+ * Tracking the scroll measures the whole page, so it only mounts where the
+ * rail is shown: wide screens with motion allowed.
  */
 function ScrollRail() {
+  const wide = useMediaQuery('(min-width: 1024px)')
   const shouldReduceMotion = useReducedMotion()
+  return wide && !shouldReduceMotion ? <Rail /> : null
+}
+
+function Rail() {
   const { scrollYProgress } = useScroll()
   const [eaten, setEaten] = useState(0)
 
@@ -23,12 +32,10 @@ function ScrollRail() {
     setEaten(Math.round(value * DOTS))
   })
 
-  if (shouldReduceMotion) return null
-
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 lg:block"
+      className="pointer-events-none fixed right-5 top-1/2 z-40 -translate-y-1/2"
     >
       <div className="relative h-[300px]">
         <DotTrail

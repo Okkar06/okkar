@@ -1,5 +1,5 @@
 import { LazyMotion, domAnimation } from 'framer-motion'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import CursorDot from './components/CursorDot'
 import DemoOverlay from './components/DemoOverlay'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -86,7 +86,11 @@ function Home() {
         </ErrorBoundary>
 
         <ErrorBoundary>
-          <ContactSection {...CONTENT.contact} available={CONTENT.available} />
+          <ContactSection
+            {...CONTENT.contact}
+            available={CONTENT.available}
+            resumeReady={import.meta.env.HAS_RESUME}
+          />
         </ErrorBoundary>
       </main>
 
@@ -111,7 +115,10 @@ function Home() {
  * The features are bundled, not fetched on demand, on purpose: reveals start
  * hidden, so a failed chunk on a bad connection would leave content invisible.
  */
-function App({ pathname = window.location.pathname }) {
+function App({ pathname = window.location.pathname, onReady }) {
+  // Tells main.jsx the page is in place, so the loader can go.
+  useEffect(() => onReady?.(), [onReady])
+
   return (
     <LazyMotion features={domAnimation} strict>
       <ErrorBoundary scope="page">

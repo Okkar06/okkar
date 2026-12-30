@@ -117,6 +117,14 @@ export const CONTENT = {
       ],
     },
   ],
+  // Each project can also carry a case study, shown in its DETAILS popup.
+  // Every field is optional, and one that is missing is simply not shown:
+  //   role: 'Solo project' or 'Backend lead, team of 4',
+  //   problem: 'Who had what problem, in a sentence or two.',
+  //   solution: 'What you built, and the one decision worth explaining.',
+  //   outcome: 'What changed. A number is best, if you have one.',
+  //   image: { src: '/projects/trackify.webp', alt: 'What it shows' },
+  // Images go in client/public/projects (about 1200x675, WebP).
   projects: [
     {
       title: 'Trackify — Shift & Pay Tracker',
@@ -175,7 +183,8 @@ export const CONTENT = {
     email: 'okkarhein09@gmail.com',
     githubUrl: 'https://github.com/Okkar06',
     linkedinUrl: 'https://www.linkedin.com/in/okkar-hein',
-    // The "EXTRA LIFE" card. Put the file at client/public/resume.pdf.
+    // The "EXTRA LIFE" card. Put the file at client/public/resume.pdf. Until
+    // it is there, the button offers to send the resume by email instead.
     resumeUrl: '/resume.pdf',
     roles: ['Full-Stack Developer', 'Frontend Developer', 'Internship'],
   },
