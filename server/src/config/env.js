@@ -21,6 +21,9 @@ const KNOWN_VARIABLES = [
   'CONTACT_RATE_LIMIT_WINDOW_MS',
   'CONTACT_RATE_LIMIT_MAX',
   'SERVE_CLIENT',
+  'RESEND_API_KEY',
+  'CONTACT_EMAIL',
+  'CONTACT_FROM',
 ]
 
 const NUMERIC_VARIABLES = [
@@ -134,6 +137,10 @@ function validateEnv(source = process.env) {
     )
   }
 
+  if (isSet(source.RESEND_API_KEY) !== isSet(source.CONTACT_EMAIL)) {
+    warnings.push('Set both RESEND_API_KEY and CONTACT_EMAIL to be emailed about new messages. Only one is set, so no emails are sent.')
+  }
+
   return { errors, warnings }
 }
 
@@ -183,6 +190,14 @@ const env = {
   contactRateLimit: {
     windowMs: toNumber(process.env.CONTACT_RATE_LIMIT_WINDOW_MS, 60 * 60 * 1000),
     max: toNumber(process.env.CONTACT_RATE_LIMIT_MAX, 5),
+  },
+
+  // Email about new messages: off unless both apiKey and to are set.
+  notifications: {
+    apiKey: process.env.RESEND_API_KEY?.trim() || '',
+    to: process.env.CONTACT_EMAIL?.trim() || '',
+    // Resend's shared sender only delivers to the Resend account's own address.
+    from: process.env.CONTACT_FROM?.trim() || 'Portfolio <onboarding@resend.dev>',
   },
 
   // The API also serves the built client in the single-service Render setup.

@@ -1,4 +1,5 @@
 process.env.NODE_ENV = 'test'
+process.env.RESEND_API_KEY = '' // never send real email, whatever the local .env says
 process.env.ALLOWED_ORIGINS = 'https://okkar.example'
 // High enough that validation tests never trip the limiter — 429 behaviour has
 // its own test file.

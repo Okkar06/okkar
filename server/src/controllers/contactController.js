@@ -1,4 +1,5 @@
 const contactService = require('../services/contactService')
+const notificationService = require('../services/notificationService')
 const { contactSchema, toFieldErrors } = require('../validation/contactSchema')
 const { badRequest } = require('../utils/httpError')
 
@@ -26,6 +27,9 @@ async function submitContact(req, res, next) {
     }
 
     const contact = await contactService.createContact({ name, email, message })
+
+    // Not awaited: it is stored, so the visitor need not wait for the email.
+    notificationService.notifyNewContact({ name, email, message })
 
     return res.status(201).json({
       success: true,

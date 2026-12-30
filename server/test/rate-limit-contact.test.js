@@ -1,6 +1,7 @@
 // Rate-limiter state lives in the app module, so each limiter scenario gets its
 // own test file — `node --test` runs every file in a fresh process.
 process.env.NODE_ENV = 'test'
+process.env.RESEND_API_KEY = '' // never send real email, whatever the local .env says
 process.env.ALLOWED_ORIGINS = 'https://okkar.example'
 process.env.CONTACT_RATE_LIMIT_MAX = '2'
 process.env.CONTACT_RATE_LIMIT_WINDOW_MS = '60000'

@@ -19,6 +19,12 @@ services:
       - key: DATABASE_URL
         sync: false
 
+      # Email about new messages (resend.com). Set both in the dashboard.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+
       # Browser origins allowed to call the API. Never "*". Add the Cloudflare
       # Pages address here, comma-separated, or the contact form is refused.
       - key: ALLOWED_ORIGINS
