@@ -20,6 +20,7 @@ const GRID_FADE_MS = 400 // the grid and numbers fade in as the build starts
 const REDUCED_FADE_MS = 350 // reduced motion: the finished portrait just fades in
 const NEAR_MARGIN = '75% 0px' // start loading this far before it scrolls into view
 const BUILD_VISIBLE = 0.3 // share of the portrait on screen before the build plays
+const RETRY_DELAYS_MS = [1000, 3000, 8000] // waits before asking for a failed photo again
 
 // The intro build plays once per page load, however often this remounts.
 let introPlayed = false
@@ -119,7 +120,7 @@ function fitCanvas(canvas, width, height, dpr) {
  * or in a hidden tab. Reduced motion gets no falling and no hover: the
  * finished mosaic simply fades in. If the browser
  * can't draw to a canvas, the original photo is shown; if the photo itself
- * fails, the mascot stands in. Either way it is one image, one description.
+ * keeps failing after a few retries, the mascot stands in. Either way it is one image, one description.
  */
 function PixelPortrait({
   src,
@@ -159,6 +160,7 @@ function PixelPortrait({
   const buildPendingRef = useRef(!introPlayed)
   const replaySeenRef = useRef(replayKey)
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined')
+  const [attempt, setAttempt] = useState(0) // failed photo loads so far
   const [status, setStatus] = useState('loading') // loading | ready | no-canvas | no-image
   const [mosaic, setMosaic] = useState(null)
   const [overlay, setOverlay] = useState(false)
@@ -168,12 +170,26 @@ function PixelPortrait({
   //    the fold: wait until it is about to be seen.
   useEffect(() => {
     if (near || !boxRef.current) return undefined
-    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), {
+    // Several changes can arrive at once, oldest first: only the last is current.
+    const observer = new IntersectionObserver((entries) => entries.at(-1).isIntersecting && setNear(true), {
       rootMargin: NEAR_MARGIN,
     })
     observer.observe(boxRef.current)
     return () => observer.disconnect()
   }, [near])
+
+  // One dropped request must not cost the portrait: try again a few times,
+  // then let the mascot stand in.
+  const retryTimerRef = useRef(null)
+  useEffect(() => () => clearTimeout(retryTimerRef.current), [])
+  const handleError = () => {
+    if (attempt >= RETRY_DELAYS_MS.length) {
+      setStatus('no-image')
+      return
+    }
+    clearTimeout(retryTimerRef.current)
+    retryTimerRef.current = setTimeout(() => setAttempt(attempt + 1), RETRY_DELAYS_MS[attempt])
+  }
 
   // 1. The photo loaded: check a canvas can be drawn on before using one.
   const handleLoad = () => {
@@ -555,7 +571,8 @@ function PixelPortrait({
       typeof IntersectionObserver === 'undefined'
         ? null
         : new IntersectionObserver(
-            ([entry]) => {
+            (entries) => {
+              const entry = entries.at(-1) // the current state; earlier ones are stale
               onScreen = entry.isIntersecting
               inView = entry.intersectionRatio >= BUILD_VISIBLE
               if (onScreen) {
@@ -619,13 +636,15 @@ function PixelPortrait({
       {/* The source pixels. Never shown; only sampled. */}
       {near ? (
         <img
+          key={attempt}
           ref={imageRef}
-          src={src}
+          // A new address each time, so a cached failure is not reused.
+          src={attempt > 0 ? `${src}?retry=${attempt}` : src}
           alt=""
           aria-hidden="true"
           decoding="async"
           onLoad={handleLoad}
-          onError={() => setStatus('no-image')}
+          onError={handleError}
           className="hidden"
         />
       ) : null}

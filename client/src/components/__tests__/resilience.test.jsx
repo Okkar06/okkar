@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../App'
@@ -235,14 +235,44 @@ describe('empty, broken and hostile content', () => {
     expect(() => render(withMotion(<AboutSection />))).not.toThrow()
   })
 
-  it('swaps a broken portrait for a placeholder that keeps its description', () => {
+  it('retries a broken portrait, then swaps in a placeholder that keeps its description', () => {
+    vi.useFakeTimers()
     render(withMotion(<AboutSection bio="Bio" photo={{ src: '/missing.webp', alt: 'Portrait of Okkar Hein' }} />))
 
-    // The photo is only a pixel source for the mosaic.
+    // The photo is only a pixel source for the mosaic. It is asked for again
+    // three times before the placeholder takes over.
+    for (const retry of ['?retry=1', '?retry=2', '?retry=3']) {
+      fireEvent.error(document.querySelector('img'))
+      act(() => vi.advanceTimersByTime(8000))
+      expect(document.querySelector('img')).toHaveAttribute('src', `/missing.webp${retry}`)
+    }
     fireEvent.error(document.querySelector('img'))
 
     expect(document.querySelector('img')).toBeNull()
     expect(screen.getByRole('img', { name: 'Portrait of Okkar Hein' })).toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('loads the portrait when several visibility changes arrive at once', () => {
+    let report
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback) {
+          this.callback = callback
+        }
+        observe(target) {
+          if (target.dataset.cursor === 'hide') report = this.callback
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    render(withMotion(<AboutSection bio="Bio" photo={{ src: '/me.webp', alt: 'Portrait' }} />))
+    expect(document.querySelector('img')).toBeNull()
+
+    act(() => report([{ isIntersecting: false }, { isIntersecting: true }]))
+    expect(document.querySelector('img')).toHaveAttribute('src', '/me.webp')
   })
 
   it('shows the original photo when the browser cannot draw the mosaic', () => {
