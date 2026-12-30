@@ -37,7 +37,7 @@ function failureMessage(failure, { fallbackEmail, retryAfterSeconds }) {
     case 'too_large':
       return 'That message is too large to send. Please shorten it and try again.'
     case 'unavailable':
-      return `Messages can't be saved right now. Please try again later${direct}.`
+      return `Messages can't be sent right now. Please try again later${direct}.`
     default:
       return `Something went wrong on my side. Please try again${direct}.`
   }

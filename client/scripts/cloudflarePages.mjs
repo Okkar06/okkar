@@ -1,18 +1,15 @@
 /**
- * What Cloudflare Pages needs next to the built site. Pages serves static
- * files only, so the headers Express sends (server/src/middleware/security.js)
+ * What Cloudflare Pages needs next to the built site. Express is not there to
+ * send its headers, so the headers Express sends (server/src/middleware/security.js)
  * have to be repeated in a `_headers` file. A server test keeps the two
  * content security policies in step.
  */
 import { copyFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-// Where the Express API runs. Only used for builds on Cloudflare Pages that do
-// not set VITE_API_BASE_URL themselves: there is no API on Pages.
-export const DEFAULT_API_URL = 'https://okkar.onrender.com'
-
 export function buildCsp(apiBaseUrl = '') {
-  // The contact form's API is on another origin, which the CSP must allow.
+  // Normally the contact form's API is on this origin (functions/api). If
+  // VITE_API_BASE_URL names another one, the CSP must allow it.
   // An invalid URL throws here and fails the build, not the visitor's form.
   const connect = apiBaseUrl ? `'self' ${new URL(apiBaseUrl).origin}` : "'self'"
 

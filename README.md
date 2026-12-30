@@ -56,28 +56,35 @@ Responses are always `{ success: true, data }` or
 
 ## Deployment
 
-The site runs on Cloudflare Pages and the API on Render. Render can also serve
-the whole site by itself.
+There are two independent ways to run the site. Cloudflare Pages needs no server
+or database: it emails you each contact message. Render runs the Express server
+and stores messages in Postgres.
 
-### Site: Cloudflare Pages
+### Cloudflare Pages
 
 | Setting | Value |
 | --- | --- |
 | Root directory | `client` |
 | Build command | `npm run build` |
 | Build output directory | `dist` |
-| `VITE_API_BASE_URL` | The API's address. Defaults to `https://okkar.onrender.com`. |
+| Production branch | The branch to publish |
+| `NODE_VERSION` | `24` |
+| `RESEND_API_KEY` | A key from https://resend.com. Add it as a secret. |
+| `CONTACT_EMAIL` | Where messages go: your Resend account's own address |
+
+Set the last two for the running site, not only for the build, and redeploy
+after changing them. Until both are set, the contact form says messages can't be
+sent. The form is handled by `client/functions/api/contacts.js`; messages are
+emailed, not stored. Leave `VITE_API_BASE_URL` unset.
 
 The build also writes `_headers` (security headers and caching) and `404.html`;
-see `client/scripts/cloudflarePages.mjs`. If you build locally and upload
-`dist/` yourself, set `VITE_API_BASE_URL` for that build: the default only
-applies to builds that run on Cloudflare.
+see `client/scripts/cloudflarePages.mjs`.
 
 The build also writes the link preview tags, `robots.txt` and `sitemap.xml` for
 the project's `pages.dev` address. With a custom domain, set `VITE_SITE_URL` to
 it (on Render too, so both copies name the same address).
 
-### API: Render
+### Render
 
 `render.yaml` describes a single Node web service named `okkar`: it builds the
 client, runs migrations, and starts Express, which serves the API and the

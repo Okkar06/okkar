@@ -252,7 +252,7 @@ describe('failures', () => {
     ['rate_limited', { retryAfterSeconds: 600 }, /try again in about 10 minutes/],
     ['rate_limited', {}, /try again in a little while/],
     ['too_large', {}, /too large to send/],
-    ['unavailable', {}, /can't be saved right now/],
+    ['unavailable', {}, /can't be sent right now/],
     ['server', {}, /Something went wrong on my side/],
     ['something_unexpected', {}, /Something went wrong on my side/],
   ]
